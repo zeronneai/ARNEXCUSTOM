@@ -207,6 +207,12 @@
   const procItems = $$('.process-list li');
   const iowaVid = $('[data-parallax]');
   const steps = $$('.step');
+  const reel = $('.reel');
+  const reelVid = reel && reel.querySelector('video');
+  let reelT = 0, reelRaf = 0;
+  const reelSeek = () => { reelRaf = 0; if (reelVid && reelVid.readyState > 0 && reelVid.duration && Math.abs(reelVid.currentTime - reelT) > 0.02) { try { reelVid.currentTime = reelT; } catch (e) {} } };
+  // iOS paints seeked frames only after a play: prime the reel once
+  if (reelVid) { const prime = () => { reelVid.play().then(() => reelVid.pause()).catch(() => {}); removeEventListener('touchstart', prime); }; addEventListener('touchstart', prime, { passive: true }); reelVid.addEventListener('loadedmetadata', () => { reelVid.play().then(() => { reelVid.pause(); reelVid.currentTime = reelT; }).catch(() => {}); }, { once: true }); }
   const film = $('.film');
   const fab = $('.fab');
   const chapters = $$('.film-ch').map(el => ({ el, r: el.dataset.ch.split(',').map(Number) }));
@@ -266,6 +272,17 @@
       if (heroVideo && heroVideo.duration && !reduce) {
         filmT = Math.min(heroVideo.duration - 0.04, p * heroVideo.duration);
         if (!filmLoop) filmLoop = requestAnimationFrame(filmStep);
+      }
+    }
+
+    // door reel: scroll scrubs the video
+    if (reel) {
+      const r = reel.getBoundingClientRect();
+      const p = clamp(-r.top / (r.height - vh));
+      reel.style.setProperty('--rp', p.toFixed(4));
+      if (reelVid && reelVid.duration) {
+        reelT = Math.min(reelVid.duration - 0.05, p * reelVid.duration);
+        if (!reelRaf) reelRaf = requestAnimationFrame(reelSeek);
       }
     }
 
