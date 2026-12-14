@@ -208,6 +208,7 @@
   const iowaVid = $('[data-parallax]');
   const steps = $$('.step');
   const film = $('.film');
+  const fab = $('.fab');
   const chapters = $$('.film-ch').map(el => ({ el, r: el.dataset.ch.split(',').map(Number) }));
   let filmT = 0, filmCur = 0, filmLoop = 0;
   const filmStep = () => {
@@ -261,6 +262,7 @@
       const p = clamp(-r.top / (r.height - vh));
       film.style.setProperty('--fp', p.toFixed(4));
       chapters.forEach(c => c.el.classList.toggle('on', p >= c.r[0] && p < c.r[1]));
+      if (fab) fab.classList.toggle('show', reduce || r.bottom <= vh + 2);
       if (heroVideo && heroVideo.duration && !reduce) {
         filmT = Math.min(heroVideo.duration - 0.04, p * heroVideo.duration);
         if (!filmLoop) filmLoop = requestAnimationFrame(filmStep);
