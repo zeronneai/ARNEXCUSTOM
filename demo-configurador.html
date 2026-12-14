@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>ARNEX · Demo del configurador realista</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--copper:#CB733E;--navy:#182D46;--ndd:#0a1522;--stone:#f2eee8}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--stone);color:var(--navy);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(28px,5vw,64px) clamp(16px,4vw,40px)}
+h1{font-family:Archivo,sans-serif;font-stretch:118%;font-weight:850;font-size:clamp(34px,5vw,64px);line-height:.98;letter-spacing:-.02em}
+.sub{margin-top:14px;max-width:560px;color:#4b5868;font-size:17px}
+.card{margin-top:34px;background:#fff;border-radius:24px;padding:clamp(12px,2vw,20px);box-shadow:0 30px 60px -40px rgba(10,21,34,.5)}
+.top{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:#4b5868;padding:6px 6px 14px}
+.stage{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#1a140f;cursor:pointer}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(255,255,255,.88);backdrop-filter:blur(8px);padding:9px 16px;border-radius:999px;font-size:13.5px;font-weight:600;white-space:nowrap}
+.pending{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;background:rgba(10,21,34,.72);color:#fff;font-weight:600;font-size:15px;line-height:1.45}
+.stage.is-pending .pending{display:grid}
+.ctl{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:18px;padding:18px 6px 6px}
+.ctl label{display:block;font-size:13.5px;color:#4b5868;margin-bottom:8px}
+.seg{display:inline-flex;background:var(--stone);border-radius:999px;padding:4px}
+.seg button{border:0;background:none;font:600 15px Inter,sans-serif;color:var(--navy);padding:10px 18px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.sw{display:flex;gap:8px}
+.sw button{width:40px;height:40px;border-radius:50%;border:3px solid #fff;outline:2px solid transparent;background:var(--c);cursor:pointer}
+.sw button[aria-pressed=true]{outline-color:var(--copper)}
+.btn{display:inline-flex;align-items:center;justify-content:center;margin-top:18px;min-height:52px;padding:0 26px;border-radius:999px;border:0;background:var(--copper);color:#fff;font:600 16px Inter,sans-serif;cursor:pointer}
+.note{margin-top:22px;font-size:14px;color:#6a7582}
+@media (max-width:640px){.stage{aspect-ratio:4/3.6}.ctl{grid-template-columns:1fr 1fr}.ctl>div:nth-child(2){grid-column:1/-1;order:3}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Design your stall.</h1>
+  <p class="sub">Pick the door and the finish. Tap the photo to open and close it.</p>
+  <div class="card">
+    <div class="top"><span id="lbl">12' stall front · sliding door</span><span id="fin">Black powder coat</span></div>
+    <div class="stage" id="stage" role="button" aria-label="Open or close the door">
+      <video id="v" muted playsinline preload="auto" poster="https://d2ol7oe51mr4n9.cloudfront.net/user_31G3L9zx4vZ1VhZfQEDvJUzPIDZ/0c6d18dd-3053-480c-b807-401ab0ed176a.jpg">
+        <source src="https://d2ol7oe51mr4n9.cloudfront.net/user_31G3L9zx4vZ1VhZfQEDvJUzPIDZ/92eda533-e3cd-4a98-83a3-a57833d50f95.mp4" type="video/mp4">
+      </video>
+      <span class="hint" id="hint">Tap to open</span>
+      <div class="pending" id="pending">Demo: esta combinación todavía no está generada.<br>Solo negro + corrediza está lista para que veas cómo funciona.</div>
+    </div>
+    <div class="ctl">
+      <div><label>Door</label><div class="seg" data-ctl="door"><button data-v="slide" aria-pressed="true">Sliding</button><button data-v="swing">Swing</button></div></div>
+      <div><label>Finish</label><div class="sw" data-ctl="finish">
+        <button data-v="black" aria-pressed="true" aria-label="Black" style="--c:#1d1f22"></button>
+        <button data-v="navy" aria-label="Navy" style="--c:#182D46"></button>
+        <button data-v="green" aria-label="Green" style="--c:#2f4a3a"></button>
+        <button data-v="galv" aria-label="Galvanized" style="--c:linear-gradient(135deg,#c9cdd1,#8f969c)"></button>
+      </div></div>
+      <div><label>Width</label><div class="seg" data-ctl="w"><button data-v="10">10'</button><button data-v="12" aria-pressed="true">12'</button></div></div>
+    </div>
+  </div>
+  <p class="note">Demo interna: en la versión completa cada color y tipo de puerta tendría su propia foto real y su video de apertura.</p>
+</main>
+<script>
+(() => {
+  const v = document.getElementById('v'), stage = document.getElementById('stage'), hint = document.getElementById('hint');
+  const st = { door: 'slide', finish: 'black', w: '12' };
+  const names = { black: 'Black powder coat', navy: 'ARNEX navy powder coat', green: 'Hunter green powder coat', galv: 'Galvanized' };
+  let open = false, raf = 0;
+  // play forward natively; play backward by stepping currentTime
+  const animate = (to) => {
+    cancelAnimationFrame(raf);
+    if (!v.duration) return;
+    const end = to ? v.duration - 0.05 : 0;
+    if (to) { v.playbackRate = 1; v.play().catch(() => {}); v.onended = null; return; }
+    v.pause();
+    let last = performance.now();
+    const step = (now) => {
+      const dt = (now - last) / 1000; last = now;
+      const t = Math.max(end, v.currentTime - dt * 1.4);
+      v.currentTime = t;
+      if (t > end) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  };
+  const ready = () => st.door === 'slide' && st.finish === 'black';
+  const sync = () => {
+    document.getElementById('lbl').textContent = `${st.w}' stall front · ${st.door === 'slide' ? 'sliding' : 'swing'} door`;
+    document.getElementById('fin').textContent = names[st.finish];
+    stage.classList.toggle('is-pending', !ready());
+    hint.style.display = ready() ? '' : 'none';
+  };
+  stage.addEventListener('click', () => {
+    if (!ready()) return;
+    open = !open; hint.textContent = open ? 'Tap to close' : 'Tap to open';
+    animate(open);
+  });
+  document.querySelectorAll('[data-ctl]').forEach(g => g.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    st[g.dataset.ctl] = b.dataset.v; sync();
+  }));
+  // iOS: buffer the clip once so the first tap is instant
+  v.play().then(() => { v.pause(); v.currentTime = 0; }).catch(() => {});
+  sync();
+})();
+</script>
+</body>
+</html>
