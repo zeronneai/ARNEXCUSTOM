@@ -43,7 +43,8 @@
     body.classList.remove('is-loading');
     setTimeout(() => root.classList.add('is-ready'), 250);
     setTimeout(() => loader.classList.add('is-gone'), 1300);
-    heroVideo && heroVideo.play().catch(() => {});
+    // iOS only buffers a video once it has played: prime the film, then hold it for scroll
+    if (heroVideo) { const pr = heroVideo.play(); pr && pr.then(() => { if (scrollY < 4) { heroVideo.pause(); heroVideo.currentTime = 0; } else heroVideo.pause(); }).catch(() => {}); }
   };
   requestAnimationFrame(tick);
 
@@ -142,9 +143,15 @@
     document.querySelector('.stage-card').style.setProperty('--steel', finishes[state.finish][0]);
     $('#stageLabel').textContent = `${state.w}' stall front · ${slide ? 'sliding' : 'swing'} door${state.feed === 'on' ? ' · feed door' : ''}`;
     $('#finishLabel').textContent = finishes[state.finish][1];
+    sync3d();
+  };
+  const sync3d = () => {
+    window.__arnexStallState = { state: { ...state }, open: doorOpen };
+    window.ArnexStall && window.ArnexStall.update(state, doorOpen);
   };
 
   const applyDoor = () => {
+    sync3d();
     const door = $('#door', svg);
     if (!door) return;
     const W = state.w * 95, dw = Math.round(W * 0.42);
@@ -164,6 +171,8 @@
     if (b) setCtl(g.dataset.ctl, b.dataset.v);
   }));
   svg && svg.addEventListener('click', () => { doorOpen = !doorOpen; applyDoor(); });
+  const s3d = $('#stall3d');
+  s3d && s3d.addEventListener('stall-tap', () => { doorOpen = !doorOpen; applyDoor(); });
 
   let autoFinish = null;
   const stopAutoFinish = () => { clearInterval(autoFinish); autoFinish = null; };
@@ -198,26 +207,16 @@
   const procItems = $$('.process-list li');
   const iowaVid = $('[data-parallax]');
   const steps = $$('.step');
-  const reel = $('.reel');
-  const reelVid = reel && reel.querySelector('video');
-  let reelT = 0, reelRaf = 0;
-  const reelSeek = () => { reelRaf = 0; if (reelVid && reelVid.readyState > 0 && reelVid.duration && Math.abs(reelVid.currentTime - reelT) > 0.02) { try { reelVid.currentTime = reelT; } catch (e) {} } };
-  const sts = $('.sts');
-  const stsVids = $$('[data-stage-video]');
-  const stsTexts = $$('[data-stage-text]');
-  const stsRail = $$('.sts-rail li');
-  let stage = -1;
-  const loadVid = v => { const s = v && $('source[data-src]', v); if (s) { s.src = s.dataset.src; s.removeAttribute('data-src'); v.load(); } };
-  const setStage = n => {
-    if (n === stage) return;
-    const prev = stage; stage = n;
-    stsVids.forEach((v, i) => {
-      if (i === n || i === n + 1) loadVid(v);
-      v.classList.toggle('on', i === n);
-      if (i === n && !reduce) v.play().catch(() => {}); else if (i !== prev) v.pause(); else setTimeout(() => { if (stage !== i) v.pause(); }, 1100);
-    });
-    stsTexts.forEach((t, i) => { t.classList.toggle('on', i === n); t.classList.toggle('out', i === prev && i !== n); });
-    stsRail.forEach((li, i) => { li.classList.toggle('on', i === n); li.classList.toggle('done', i < n); });
+  const film = $('.film');
+  const chapters = $$('.film-ch').map(el => ({ el, r: el.dataset.ch.split(',').map(Number) }));
+  let filmT = 0, filmCur = 0, filmLoop = 0;
+  const filmStep = () => {
+    filmLoop = 0;
+    if (!heroVideo || !heroVideo.duration) return;
+    filmCur += (filmT - filmCur) * 0.14;
+    if (Math.abs(filmT - filmCur) < 0.004) filmCur = filmT;
+    if (heroVideo.readyState > 0 && Math.abs(heroVideo.currentTime - filmCur) > 0.01) { try { heroVideo.currentTime = filmCur; } catch (e) {} }
+    if (filmCur !== filmT) filmLoop = requestAnimationFrame(filmStep);
   };
   const desktop = matchMedia('(min-width: 961px)');
   let lastY = scrollY;
@@ -234,11 +233,11 @@
     lastY = y;
 
     if (!reduce) {
-      // hero
-      const hp = clamp(y / vh);
-      heroMedia.style.transform = `translate3d(0,${hp * 18}vh,0) scale(${1 + hp * 0.08})`;
+      // hero: copy leaves as the film starts
+      const hp = clamp(y / (vh * 0.9));
       heroCopy.style.transform = `translate3d(0,${-hp * 90}px,0)`;
-      heroCopy.style.opacity = 1 - hp * 1.3;
+      heroCopy.style.opacity = 1 - hp * 1.4;
+      heroCopy.style.visibility = hp > 0.75 ? 'hidden' : '';
 
       // shop frame expand
       if (shopFrame) {
@@ -256,23 +255,15 @@
       }
     }
 
-    // steel to stall stages
-    if (sts) {
-      const r = sts.getBoundingClientRect();
+    // film: scroll drives the camera
+    if (film) {
+      const r = film.getBoundingClientRect();
       const p = clamp(-r.top / (r.height - vh));
-      setStage(Math.min(stsVids.length - 1, Math.floor(p * stsVids.length * 0.999)));
-      const near = r.top < vh * 1.5 && r.bottom > -vh * 0.5;
-      if (!near) stsVids.forEach(v => v.pause()); else if (!reduce && stsVids[stage] && stsVids[stage].paused && stsVids[stage].readyState > 1) stsVids[stage].play().catch(() => {});
-    }
-
-    // door reel: scroll scrubs the video
-    if (reel) {
-      const r = reel.getBoundingClientRect();
-      const p = clamp(-r.top / (r.height - vh));
-      reel.style.setProperty('--rp', p.toFixed(4));
-      if (reelVid && reelVid.duration) {
-        reelT = Math.min(reelVid.duration - 0.05, p * reelVid.duration);
-        if (!reelRaf) reelRaf = requestAnimationFrame(reelSeek);
+      film.style.setProperty('--fp', p.toFixed(4));
+      chapters.forEach(c => c.el.classList.toggle('on', p >= c.r[0] && p < c.r[1]));
+      if (heroVideo && heroVideo.duration && !reduce) {
+        filmT = Math.min(heroVideo.duration - 0.04, p * heroVideo.duration);
+        if (!filmLoop) filmLoop = requestAnimationFrame(filmStep);
       }
     }
 
