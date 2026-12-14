@@ -198,6 +198,10 @@
   const procItems = $$('.process-list li');
   const iowaVid = $('[data-parallax]');
   const steps = $$('.step');
+  const reel = $('.reel');
+  const reelVid = reel && reel.querySelector('video');
+  let reelT = 0, reelRaf = 0;
+  const reelSeek = () => { reelRaf = 0; if (reelVid && reelVid.readyState > 0 && reelVid.duration && Math.abs(reelVid.currentTime - reelT) > 0.02) { try { reelVid.currentTime = reelT; } catch (e) {} } };
   const sts = $('.sts');
   const stsVids = $$('[data-stage-video]');
   const stsTexts = $$('[data-stage-text]');
@@ -259,6 +263,17 @@
       setStage(Math.min(stsVids.length - 1, Math.floor(p * stsVids.length * 0.999)));
       const near = r.top < vh * 1.5 && r.bottom > -vh * 0.5;
       if (!near) stsVids.forEach(v => v.pause()); else if (!reduce && stsVids[stage] && stsVids[stage].paused && stsVids[stage].readyState > 1) stsVids[stage].play().catch(() => {});
+    }
+
+    // door reel: scroll scrubs the video
+    if (reel) {
+      const r = reel.getBoundingClientRect();
+      const p = clamp(-r.top / (r.height - vh));
+      reel.style.setProperty('--rp', p.toFixed(4));
+      if (reelVid && reelVid.duration) {
+        reelT = Math.min(reelVid.duration - 0.05, p * reelVid.duration);
+        if (!reelRaf) reelRaf = requestAnimationFrame(reelSeek);
+      }
     }
 
     // words
