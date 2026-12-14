@@ -210,7 +210,7 @@
     stsVids.forEach((v, i) => {
       if (i === n || i === n + 1) loadVid(v);
       v.classList.toggle('on', i === n);
-      if (i === n && !reduce) v.play().catch(() => {}); else if (i !== prev) v.pause();
+      if (i === n && !reduce) v.play().catch(() => {}); else if (i !== prev) v.pause(); else setTimeout(() => { if (stage !== i) v.pause(); }, 1100);
     });
     stsTexts.forEach((t, i) => { t.classList.toggle('on', i === n); t.classList.toggle('out', i === prev && i !== n); });
     stsRail.forEach((li, i) => { li.classList.toggle('on', i === n); li.classList.toggle('done', i < n); });
