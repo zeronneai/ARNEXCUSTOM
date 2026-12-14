@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lead portal | ARNEX MFG</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#182D46">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/css/portal.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="mark" viewBox="262 -10 1054 916"><path d="M272,894 L707,895 L789,754 L870,895 L1008,895 L789,515 L637,776 L479,775 L789,240 L1167,895 L1305,895 L789,1Z"/></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <a class="brand" href="/" title="Back to the website">
+    <svg aria-hidden="true"><use href="#mark"/></svg>
+    <span>ARNEX</span>
+  </a>
+  <span class="top-title">Lead portal</span>
+  <span class="pill">Demo, no login</span>
+  <div class="top-actions">
+    <button class="btn ghost" id="refresh" type="button">Refresh</button>
+    <button class="btn ghost" id="export" type="button">Export CSV</button>
+    <a class="btn solid" href="/">View website</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="head">
+    <div>
+      <h1 id="greet">Quote requests</h1>
+      <p class="sub" id="subline">Every request from the website, with what the customer wants and how they found you.</p>
+    </div>
+    <label class="toggle"><input type="checkbox" id="showSamples" checked> Show sample leads</label>
+  </section>
+
+  <section class="kpis" aria-label="Summary">
+    <div class="kpi"><span>New, not contacted</span><b id="kNew">0</b></div>
+    <div class="kpi"><span>Requests, last 7 days</span><b id="kWeek">0</b></div>
+    <div class="kpi"><span>Stalls requested</span><b id="kStalls">0</b></div>
+    <div class="kpi"><span>Top channel</span><b id="kTop">–</b></div>
+  </section>
+
+  <section class="channels" aria-labelledby="chTitle">
+    <h2 id="chTitle">Where requests come from</h2>
+    <div id="chBars" class="bars"></div>
+  </section>
+
+  <section class="board">
+    <div class="list-col">
+      <div class="filters">
+        <input type="search" id="q" placeholder="Search name, town, details" aria-label="Search leads">
+        <select id="fChannel" aria-label="Filter by channel"><option value="">All channels</option></select>
+      </div>
+      <div class="status-tabs" id="tabs" role="tablist" aria-label="Filter by status"></div>
+      <ul class="list" id="list" aria-live="polite"></ul>
+      <p class="empty" id="empty" hidden>No requests match these filters.</p>
+    </div>
+    <aside class="detail" id="detail" aria-live="polite">
+      <div class="detail-empty">
+        <svg aria-hidden="true"><use href="#mark"/></svg>
+        <p>Pick a request to see the details.</p>
+      </div>
+    </aside>
+  </section>
+
+  <p class="store-note" id="storeNote" hidden></p>
+</main>
+
+<script src="assets/js/portal.js" defer></script>
+</body>
+</html>

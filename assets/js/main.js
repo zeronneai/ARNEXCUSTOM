@@ -152,8 +152,9 @@
     else door.style.transform = doorOpen ? 'scaleX(.16) skewY(-6deg)' : 'none';
   };
 
+  let cfgTouched = false;
   const setCtl = (key, v, user = true) => {
-    if (user) autoFinish && stopAutoFinish();
+    if (user) { cfgTouched = true; autoFinish && stopAutoFinish(); }
     state[key] = key === 'w' ? Number(v) : v;
     $$(`[data-ctl="${key}"] button`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v))));
     draw();
@@ -286,6 +287,36 @@
   }, { rootMargin: '0px 0px -12% 0px' });
   $$('[data-reveal]').forEach((el, i) => { el.style.transitionDelay = `${(i % 3) * 90}ms`; rio.observe(el); });
 
+  /* ---------------- Lead source (first touch) ---------------- */
+  const firstTouch = (() => {
+    let ft = null;
+    try { ft = JSON.parse(sessionStorage.getItem('arnex-src') || 'null'); } catch (e) {}
+    if (ft) return ft;
+    const q = new URLSearchParams(location.search);
+    const ref = document.referrer && !document.referrer.startsWith(location.origin) ? document.referrer : '';
+    const med = (q.get('utm_medium') || '').toLowerCase();
+    const src = (q.get('utm_source') || '').toLowerCase();
+    const host = ref ? new URL(ref).hostname : '';
+    let channel = 'Direct';
+    if (/cpc|ppc|paid|ads/.test(med)) channel = 'Paid ads';
+    else if (/email|newsletter/.test(med)) channel = 'Email';
+    else if (/facebook|instagram|fb|ig|tiktok|youtube|social/.test(src + med + host)) channel = 'Social';
+    else if (/google|bing|duckduckgo|yahoo/.test(host)) channel = 'Organic search';
+    else if (src) channel = 'Campaign';
+    else if (host) channel = 'Referral';
+    ft = {
+      landing: location.pathname + location.search,
+      referrer: ref,
+      utm_source: q.get('utm_source') || '',
+      utm_medium: q.get('utm_medium') || '',
+      utm_campaign: q.get('utm_campaign') || '',
+      channel
+    };
+    try { sessionStorage.setItem('arnex-src', JSON.stringify(ft)); } catch (e) {}
+    return ft;
+  })();
+  let cta = { cta: 'Floating button', section: '' };
+
   /* ---------------- Quote modal ---------------- */
   const dlg = $('#quote');
   const form = $('#quoteForm');
@@ -300,8 +331,18 @@
     const f = $('input, select, textarea', pages[n]);
     f && f.focus({ preventScroll: true });
   };
-  const open = () => {
+  const open = e => {
     lastFocus = document.activeElement;
+    const btn = e && e.currentTarget;
+    const sec = btn && btn.closest('section');
+    cta = { cta: (btn && btn.dataset.cta) || 'Button', section: sec ? (sec.id || sec.className.split(' ')[0]) : 'floating' };
+    const note = $('#cfgNote');
+    if (cfgTouched) {
+      note.innerHTML = `From the configurator: <b>${state.w}' front, ${state.door === 'slide' ? 'sliding' : 'swing'} door, ${finishes[state.finish][1].toLowerCase()}${state.feed === 'on' ? ', feed door' : ''}</b>. We'll include it with your request.`;
+      note.hidden = false;
+      const r = form.querySelector(`input[name="door"][value="${state.door === 'slide' ? 'Sliding' : 'Swing'}"]`);
+      r && (r.checked = true);
+    } else note.hidden = true;
     if (!done.hidden) { done.hidden = true; form.reset(); $('.quote-steps', form).hidden = false; showPage(0); }
     dlg.showModal();
     body.style.overflow = 'hidden';
@@ -325,12 +366,35 @@
   $('[data-next]', form).addEventListener('click', () => { if (validate(pages[0])) showPage(1); });
   $('[data-back]', form).addEventListener('click', () => showPage(0));
   form.addEventListener('input', e => { if (e.target.getAttribute('aria-invalid') === 'true') e.target.removeAttribute('aria-invalid'); });
-  form.addEventListener('submit', e => {
+  const submitBtn = $('button[type="submit"]', form);
+  form.addEventListener('submit', async e => {
     e.preventDefault();
     if (!validate(pages[0])) return showPage(0);
-    // Preview build: wire this to the live form endpoint (WordPress / CRM) at launch.
     const data = Object.fromEntries(new FormData(form));
-    console.info('[ARNEX quote request]', data);
+    const payload = {
+      ...data,
+      config: { ...state, touched: cfgTouched },
+      source: {
+        ...firstTouch, ...cta,
+        page: location.pathname,
+        device: matchMedia('(max-width: 760px)').matches ? 'Mobile' : matchMedia('(max-width: 1100px)').matches ? 'Tablet' : 'Desktop'
+      }
+    };
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending…';
+    let saved = null;
+    try {
+      const r = await fetch('/api/leads', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      if (r.ok) saved = await r.json();
+    } catch (err) {}
+    // Demo: keep a copy in this browser so the portal can show it even without a database.
+    try {
+      const local = JSON.parse(localStorage.getItem('arnex-leads') || '[]');
+      local.unshift({ ...payload, id: (saved && saved.id) || 'local-' + Date.now(), createdAt: new Date().toISOString(), status: 'new', local: true });
+      localStorage.setItem('arnex-leads', JSON.stringify(local.slice(0, 50)));
+    } catch (err) {}
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Send my request';
     pages.forEach(p => { p.hidden = true; });
     $('.quote-steps', form).hidden = true;
     done.hidden = false;

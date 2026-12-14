@@ -299,3 +299,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .shop-frame{clip-path:none}
 }
+
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.cfg-note{font-size:14px;background:var(--stone);border-radius:12px;padding:12px 14px;color:var(--ink)}
+.cfg-note b{color:var(--copper)}
+.form-error{color:#c0392b;font-size:14px}

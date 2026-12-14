@@ -148,7 +148,7 @@
       <h1 id="hero-title"><span class="ln"><span>Iowa built.</span></span><span class="ln"><span>Barn ready.</span></span></h1>
       <p class="lede">Stall fronts and dividers built around your space, your horses and the way you work. Made by a family shop that lives barn life every day.</p>
       <div class="hero-cta">
-        <button class="btn btn-copper" type="button" data-open-quote>Plan your stalls</button>
+        <button class="btn btn-copper" type="button" data-open-quote data-cta="Hero: Plan your stalls">Plan your stalls</button>
         <a class="btn btn-ghost" href="#stalls">See how they're built</a>
       </div>
     </div>
@@ -235,7 +235,7 @@
           <span class="step-n">Layout to install</span>
           <h3>Help from layout to install</h3>
           <p>Send a rough sketch and a stall count. We work through dimensions, doors and finish with you, then talk through delivery and installation so the stalls arrive ready to go up.</p>
-          <button class="btn btn-navy" type="button" data-open-quote>Start with a sketch</button>
+          <button class="btn btn-navy" type="button" data-open-quote data-cta="Configurator: Start with a sketch">Start with a sketch</button>
         </li>
       </ol>
     </div>
@@ -289,7 +289,7 @@
     <div class="iowa-copy wrap">
       <h2 id="iowa-title">Built in Webster City. Ready for your barn.</h2>
       <p>From our shop at 2059 265th St. to barns across the country, with shipping and installation help when you need it.</p>
-      <button class="btn btn-copper" type="button" data-open-quote>Get a quote</button>
+      <button class="btn btn-copper" type="button" data-open-quote data-cta="Iowa band: Get a quote">Get a quote</button>
     </div>
   </section>
 
@@ -322,7 +322,7 @@
     <div class="wrap">
       <h2 id="closing-title">Good stalls start with a conversation.</h2>
       <div class="closing-cta">
-        <button class="btn btn-copper" type="button" data-open-quote>Plan your stalls</button>
+        <button class="btn btn-copper" type="button" data-open-quote data-cta="Closing: Plan your stalls">Plan your stalls</button>
         <a class="btn btn-ghost" href="tel:+15158352366">Call 515-835-2366</a>
       </div>
     </div>
@@ -352,7 +352,7 @@
 </footer>
 
 <!-- Floating quote button -->
-<button class="fab" type="button" data-open-quote aria-haspopup="dialog" aria-controls="quote">
+<button class="fab" type="button" data-open-quote data-cta="Floating button" aria-haspopup="dialog" aria-controls="quote">
   <svg aria-hidden="true"><use href="#mark"/></svg>
   <span>Get a quote</span>
 </button>
@@ -371,6 +371,7 @@
     <div class="quote-steps" aria-hidden="true"><span class="on"></span><span></span></div>
 
     <div class="quote-page" data-page="0">
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="row">
         <label>Name<input name="name" autocomplete="name" required></label>
         <label>Phone<input name="phone" type="tel" autocomplete="tel" required></label>
@@ -421,6 +422,7 @@
           </select>
         </label>
       </div>
+      <p class="cfg-note" id="cfgNote" hidden></p>
       <label>Tell us about your project<textarea name="details" rows="4" placeholder="Barn size, aisle width, horses, anything you already know."></textarea></label>
       <p class="form-note">Your details are only used to answer this request.</p>
       <div class="row-btns">
