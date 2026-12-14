@@ -61,142 +61,51 @@
     wordEls = $$('.w', words);
   }
 
-  /* ---------------- Stall drawing ---------------- */
-  const svg = $('#stall');
-  const state = { w: 12, door: 'slide', finish: 'black', feed: 'on' };
-  const finishes = {
-    black: ['#1d1f22', 'Black powder coat'],
-    navy: ['#182D46', 'ARNEX navy powder coat'],
-    green: ['#2f4a3a', 'Hunter green powder coat'],
-    galv: ['#8d949b', 'Galvanized']
+  /* ---------------- Configurator: real video per door + finish ---------------- */
+  const CDN = 'https://d2ol7oe51mr4n9.cloudfront.net/user_31G3L9zx4vZ1VhZfQEDvJUzPIDZ/';
+  const CFG_MEDIA = {
+    slide: { black: '92eda533-e3cd-4a98-83a3-a57833d50f95', navy: '1da01747-6c51-48ab-b7b6-8f255cf90ab7', green: '255278a8-7b72-4975-8803-3680406b2023', galv: '3ea9f7b9-f7f5-46cb-b94b-b50bf32d079e' },
+    swing: {}
   };
-  let doorOpen = false;
-
-  const draw = () => {
-    if (!svg) return;
-    const W = state.w * 95;
-    const x0 = (1300 - W) / 2;
-    const top = 110, mid = 430, bot = 740;
-    const dw = Math.round(W * 0.42);
-    const dx = x0 + W - dw;
-    const boards = (x, w) => {
-      let s = `<rect class="board" x="${x}" y="${mid}" width="${w}" height="${bot - mid}"/>`;
-      for (let bx = x + 34; bx < x + w - 6; bx += 34) s += `<line class="board-l" x1="${bx}" y1="${mid}" x2="${bx}" y2="${bot}"/>`;
-      return s;
-    };
-    const frame = (x, w) => `
-      <rect class="steel" x="${x}" y="${top}" width="${w}" height="${bot - top}" fill="none" stroke-width="16"/>
-      <line class="steel" x1="${x}" y1="${mid}" x2="${x + w}" y2="${mid}" stroke-width="14"/>`;
-    const grille = (x, w) => `<rect x="${x + 8}" y="${top + 8}" width="${w - 16}" height="${mid - top - 15}" fill="url(#mesh)"/>`;
-    const feedW = 170, feedH = 190;
-    const fx = dx + 36, fy = top + 70;
-    const slide = state.door === 'slide';
-
-    svg.innerHTML = `
-      <title id="stallDesc">Drawing of a ${state.w}-foot ARNEX welded-wire stall front with a ${slide ? 'sliding' : 'swing'} door</title>
-      <defs>
-        <pattern id="mesh" width="22" height="44" patternUnits="userSpaceOnUse">
-          <path class="mesh" d="M11 0V44M0 22H22" stroke-width="3" fill="none"/>
-        </pattern>
-      </defs>
-      <line class="floor" x1="40" y1="${bot + 8}" x2="1260" y2="${bot + 8}"/>
-      ${slide ? `<rect class="steel-f" x="${x0 - 10}" y="${top - 34}" width="${W + 20}" height="12" rx="3"/>` : ''}
-      <g>
-        ${grille(x0, W - dw)}
-        ${boards(x0, W - dw)}
-        ${frame(x0, W - dw)}
-      </g>
-      <g class="door" id="door" style="transform-box:fill-box;transform-origin:${slide ? 'center' : 'right center'}">
-        <rect x="${dx}" y="${top}" width="${dw}" height="${bot - top}" fill="#efe9e1"/>
-        ${grille(dx, dw)}
-        ${boards(dx, dw)}
-        ${frame(dx, dw)}
-        ${slide ? `
-          <rect class="steel-f" x="${dx + 30}" y="${top - 40}" width="30" height="26" rx="6"/>
-          <rect class="steel-f" x="${dx + dw - 60}" y="${top - 40}" width="30" height="26" rx="6"/>` : `
-          <rect class="steel-f" x="${dx + dw - 6}" y="${top + 60}" width="14" height="52" rx="3"/>
-          <rect class="steel-f" x="${dx + dw - 6}" y="${bot - 120}" width="14" height="52" rx="3"/>`}
-        <rect class="steel-f" x="${dx + 22}" y="${mid + 60}" width="16" height="90" rx="6"/>
-        ${state.feed === 'on' ? `
-          <g>
-            <rect x="${fx}" y="${fy}" width="${feedW}" height="${feedH}" fill="#efe9e1"/>
-            <g class="feed" id="feed">
-              <rect x="${fx}" y="${fy}" width="${feedW}" height="${feedH}" fill="url(#mesh)"/>
-              <rect class="steel" x="${fx}" y="${fy}" width="${feedW}" height="${feedH}" fill="none" stroke-width="10"/>
-              <rect class="steel-f" x="${fx + feedW - 26}" y="${fy + feedH / 2 - 14}" width="18" height="28" rx="4"/>
-            </g>
-          </g>` : ''}
-      </g>
-      <rect class="hl hl-frame" x="${x0 - 22}" y="${top - 22}" width="${W + 44}" height="${bot - top + 44}" rx="10" fill="none" stroke="#CB733E" stroke-width="2.5" stroke-dasharray="10 10"/>
-      <g>
-        <path class="dim" d="M${x0} ${bot + 40}v30M${x0 + W} ${bot + 40}v30M${x0} ${bot + 55}H${x0 + W}"/>
-        <rect x="${x0 + W / 2 - 62}" y="${bot + 36}" width="124" height="38" fill="#f2eee8"/>
-        <text class="dim-t" x="${x0 + W / 2}" y="${bot + 64}" text-anchor="middle">${state.w}'-0"</text>
-        <g class="hl hl-dim">
-          <path class="dim" d="M${x0 - 40} ${top}h-30M${x0 - 40} ${bot}h-30M${x0 - 55} ${top}V${bot}"/>
-          <rect x="${x0 - 92}" y="${(top + bot) / 2 - 50}" width="74" height="100" fill="#f2eee8"/>
-          <text class="dim-t" x="${x0 - 55}" y="${(top + bot) / 2 + 9}" text-anchor="middle">7'</text>
-        </g>
-      </g>`;
-    applyDoor();
-    svg.style.setProperty('--steel', finishes[state.finish][0]);
-    document.querySelector('.stage-card').style.setProperty('--steel', finishes[state.finish][0]);
-    $('#stageLabel').textContent = `${state.w}' stall front · ${slide ? 'sliding' : 'swing'} door${state.feed === 'on' ? ' · feed door' : ''}`;
-    $('#finishLabel').textContent = finishes[state.finish][1];
-    sync3d();
-  };
-  const sync3d = () => {
-    window.__arnexStallState = { state: { ...state }, open: doorOpen };
-    window.ArnexStall && window.ArnexStall.update(state, doorOpen);
-  };
-
-  const applyDoor = () => {
-    sync3d();
-    const door = $('#door', svg);
-    if (!door) return;
-    const W = state.w * 95, dw = Math.round(W * 0.42);
-    if (state.door === 'slide') door.style.transform = doorOpen ? `translateX(${-dw * 0.92}px)` : 'none';
-    else door.style.transform = doorOpen ? 'scaleX(.16) skewY(-6deg)' : 'none';
-  };
-
+  const FINISH_NAMES = { black: 'black powder coat', navy: 'ARNEX navy powder coat', green: 'hunter green powder coat', galv: 'galvanized' };
+  const cfgState = { door: 'slide', finish: 'black', w: 12 };
   let cfgTouched = false;
-  const setCtl = (key, v, user = true) => {
-    if (user) { cfgTouched = true; autoFinish && stopAutoFinish(); }
-    state[key] = key === 'w' ? Number(v) : v;
-    $$(`[data-ctl="${key}"] button`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v))));
-    draw();
+  const cfgVideo = $('#cfgVideo');
+  const cfgSub = $('#cfgSub');
+  const cfgTitle = $('#reel-title');
+  const cfgRender = () => {
+    if (cfgSub) cfgSub.textContent = `${cfgState.w}' stall front · ${cfgState.door === 'slide' ? 'sliding' : 'swing'} door · ${FINISH_NAMES[cfgState.finish]}. Keep scrolling to open it.`;
+    if (cfgTitle) $('.ln1', cfgTitle).textContent = cfgState.door === 'slide' ? 'Rolls smooth.' : 'Swings wide.';
+    const id = (CFG_MEDIA[cfgState.door] || {})[cfgState.finish];
+    if (!cfgVideo || !id) return;
+    const src = CDN + id + '.mp4';
+    if (cfgVideo.currentSrc && cfgVideo.currentSrc.indexOf(id) > -1) return;
+    const t = cfgVideo.currentTime || 0;
+    cfgVideo.classList.add('is-swapping');
+    cfgVideo.removeAttribute('poster');
+    cfgVideo.src = src;
+    cfgVideo.load();
+    cfgVideo.addEventListener('loadeddata', () => {
+      try { cfgVideo.currentTime = Math.min(t, (cfgVideo.duration || 5) - 0.05); } catch (e) {}
+      cfgVideo.play().then(() => cfgVideo.pause()).catch(() => {});
+      cfgVideo.classList.remove('is-swapping');
+    }, { once: true });
   };
-  $$('[data-ctl]').forEach(g => g.addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (b) setCtl(g.dataset.ctl, b.dataset.v);
+  $$('[data-cfg]').forEach(g => g.addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const key = g.dataset.cfg;
+    cfgTouched = true;
+    cfgState[key] = key === 'w' ? Number(btn.dataset.v) : btn.dataset.v;
+    $$('button', g).forEach(x => x.setAttribute('aria-pressed', String(x === btn)));
+    cfgRender();
   }));
-  svg && svg.addEventListener('click', () => { doorOpen = !doorOpen; applyDoor(); });
-  const s3d = $('#stall3d');
-  s3d && s3d.addEventListener('stall-tap', () => { doorOpen = !doorOpen; applyDoor(); });
-
-  let autoFinish = null;
-  const stopAutoFinish = () => { clearInterval(autoFinish); autoFinish = null; };
-  const startAutoFinish = () => {
-    if (autoFinish || reduce) return;
-    const keys = Object.keys(finishes);
-    autoFinish = setInterval(() => {
-      const next = keys[(keys.indexOf(state.finish) + 1) % keys.length];
-      setCtl('finish', next, false);
-    }, 1700);
-  };
-
-  let activeStep = -1;
-  const setStep = n => {
-    if (n === activeStep) return;
-    activeStep = n;
-    $$('.step').forEach((s, i) => s.classList.toggle('is-active', i === n));
-    if (!svg) return;
-    svg.dataset.step = n;
-    doorOpen = n === 1;
-    applyDoor();
-    if (n === 2) startAutoFinish(); else stopAutoFinish();
-  };
-  draw();
+  // warm the other finishes of the current door so swaps are quick
+  addEventListener('load', () => setTimeout(() => {
+    Object.values(CFG_MEDIA.slide).concat(Object.values(CFG_MEDIA.swing || {})).forEach(id => { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = CDN + id + '.mp4'; document.head.appendChild(l); });
+  }, 2500));
+  cfgRender();
+  const setStep = () => {};
 
   /* ---------------- Scroll engine ---------------- */
   const nav = $('#nav');
@@ -208,7 +117,7 @@
   const iowaVid = $('[data-parallax]');
   const steps = $$('.step');
   const reel = $('.reel');
-  const reelVid = reel && reel.querySelector('video');
+  const reelVid = $('#cfgVideo');
   let reelT = 0, reelRaf = 0;
   const reelSeek = () => { reelRaf = 0; if (reelVid && reelVid.readyState > 0 && reelVid.duration && Math.abs(reelVid.currentTime - reelT) > 0.02) { try { reelVid.currentTime = reelT; } catch (e) {} } };
   // iOS paints seeked frames only after a play: prime the reel once
@@ -389,9 +298,9 @@
     cta = { cta: (btn && btn.dataset.cta) || 'Button', section: sec ? (sec.id || sec.className.split(' ')[0]) : 'floating' };
     const note = $('#cfgNote');
     if (cfgTouched) {
-      note.innerHTML = `From the configurator: <b>${state.w}' front, ${state.door === 'slide' ? 'sliding' : 'swing'} door, ${finishes[state.finish][1].toLowerCase()}${state.feed === 'on' ? ', feed door' : ''}</b>. We'll include it with your request.`;
+      note.innerHTML = `From the configurator: <b>${cfgState.w}' front, ${cfgState.door === 'slide' ? 'sliding' : 'swing'} door, ${FINISH_NAMES[cfgState.finish]}</b>. We'll include it with your request.`;
       note.hidden = false;
-      const r = form.querySelector(`input[name="door"][value="${state.door === 'slide' ? 'Sliding' : 'Swing'}"]`);
+      const r = form.querySelector(`input[name="door"][value="${cfgState.door === 'slide' ? 'Sliding' : 'Swing'}"]`);
       r && (r.checked = true);
     } else note.hidden = true;
     if (!done.hidden) { done.hidden = true; form.reset(); $('.quote-steps', form).hidden = false; showPage(0); }
@@ -424,7 +333,7 @@
     const data = Object.fromEntries(new FormData(form));
     const payload = {
       ...data,
-      config: { ...state, touched: cfgTouched },
+      config: { ...cfgState, touched: cfgTouched },
       source: {
         ...firstTouch, ...cta,
         page: location.pathname,
