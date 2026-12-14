@@ -16,7 +16,7 @@ function init() {
   renderer.setPixelRatio(dpr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 0.95;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   host.appendChild(renderer.domElement);
@@ -29,7 +29,7 @@ function init() {
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 60);
 
   // Lights: warm key like barn sun, cool fill
-  const key = new THREE.DirectionalLight(0xffe2c0, 2.4);
+  const key = new THREE.DirectionalLight(0xffe2c0, 3.0);
   key.position.set(-3.5, 5, 4.5);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
@@ -39,7 +39,7 @@ function init() {
   key.shadow.bias = -0.0004;
   key.shadow.radius = 4;
   scene.add(key);
-  scene.add(new THREE.HemisphereLight(0xdfe8f2, 0x8a6f55, 0.55));
+  scene.add(new THREE.HemisphereLight(0xdfe8f2, 0x6b5540, 0.35));
 
   // Floor: soft shadow catcher on the card colour
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: 0.22 }));
@@ -54,7 +54,7 @@ function init() {
     t.offset.set(i * 0.23, i * 0.37);
     t.needsUpdate = true;
     return new THREE.MeshPhysicalMaterial({
-      map: t, bumpMap: t, bumpScale: 1.2, color: new THREE.Color().setHSL(0.07, 0.5, 0.56 + (i - 1.5) * 0.03),
+      map: t, bumpMap: t, bumpScale: 1.2, color: new THREE.Color().setHSL(0.068, 0.48, 0.5 + (i - 1.5) * 0.03),
       roughness: 0.55, clearcoat: 0.35, clearcoatRoughness: 0.45
     });
   });
@@ -171,14 +171,14 @@ function init() {
     root.add(doorPivot);
     // the stall behind: plank back wall, side walls and straw bedding
     const D = 2.9, wallMat = oakMats[1].clone();
-    wallMat.color = new THREE.Color().setHSL(0.07, 0.38, 0.34);
+    wallMat.color = new THREE.Color().setHSL(0.065, 0.32, 0.2);
     for (let y = 0.1; y < H + 0.3; y += 0.2) root.add(box(W, 0.19, 0.04, wallMat, 0, y, -D));
     for (const sx of [x0 - 0.02, x0 + W + 0.02]) {
       for (let y = 0.1; y < MID; y += 0.2) root.add(box(0.04, 0.19, D, wallMat, sx, y, -D / 2));
       for (let z = -0.1; z > -D; z -= 0.09) root.add(bar(H - MID, 0.01, steel, sx, (H + MID) / 2, z));
       root.add(box(0.05, 0.05, D, steel, sx, H, -D / 2));
     }
-    const straw = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ color: 0xcfae6a, roughness: 1, map: strawTex }));
+    const straw = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ color: 0x9a7d4a, roughness: 1, map: strawTex }));
     straw.rotation.x = -Math.PI / 2; straw.position.set(0, 0.006, -D / 2); straw.receiveShadow = true;
     root.add(straw);
     // posts at both ends
