@@ -24,6 +24,7 @@ function init() {
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.9;
 
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 60);
 
@@ -32,8 +33,9 @@ function init() {
   key.position.set(-3.5, 5, 4.5);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
-  key.shadow.camera.left = -4; key.shadow.camera.right = 4;
-  key.shadow.camera.top = 4; key.shadow.camera.bottom = -1;
+  key.shadow.camera.left = -7; key.shadow.camera.right = 7;
+  key.shadow.camera.top = 7; key.shadow.camera.bottom = -7;
+  key.shadow.mapSize.set(2048, 2048);
   key.shadow.bias = -0.0004;
   key.shadow.radius = 4;
   scene.add(key);
@@ -52,13 +54,13 @@ function init() {
     t.offset.set(i * 0.23, i * 0.37);
     t.needsUpdate = true;
     return new THREE.MeshPhysicalMaterial({
-      map: t, color: new THREE.Color().setHSL(0.075, 0.42, 0.62 + (i - 1.5) * 0.025),
-      roughness: 0.62, clearcoat: 0.25, clearcoatRoughness: 0.5
+      map: t, bumpMap: t, bumpScale: 1.2, color: new THREE.Color().setHSL(0.07, 0.5, 0.56 + (i - 1.5) * 0.03),
+      roughness: 0.55, clearcoat: 0.35, clearcoatRoughness: 0.45
     });
   });
   const steel = new THREE.MeshPhysicalMaterial({ color: 0x1d1f22, metalness: 0.35, roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.35 });
   const galv = new THREE.MeshPhysicalMaterial({ color: 0xb4bac0, metalness: 0.95, roughness: 0.32 });
-  const rubber = new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: 0.8 });
+  const strawTex = makeStrawTexture();
 
   const finishes = {
     black: { color: 0x1d1f22, metal: 0.35, rough: 0.42, coat: 0.5 },
@@ -153,7 +155,7 @@ function init() {
         doorP.g.add(wheel);
       }
       // track over the whole front plus travel
-      root.add(box(W + dw * 0.9 + 0.1, 0.05, 0.045, galv, x0 + (W - dw * 0.9) / 2, H + 0.17, 0.075));
+      root.add(box(W + 0.1, 0.05, 0.045, galv, 0, H + 0.17, 0.075));
       for (const bx of [x0 + 0.05, x0 + W - 0.05, x0 + W / 2]) root.add(box(0.03, 0.12, 0.08, galv, bx, H + 0.12, 0.04));
       // floor guide
       root.add(box(0.05, 0.05, 0.05, galv, x0 + fixedW + 0.06, 0.025, 0.075));
@@ -167,6 +169,18 @@ function init() {
     doorP.g.add(box(0.025, 0.16, 0.05, galv, slide ? 0.06 : 0.06, MID + 0.25, 0.045));
     doorPivot.add(doorP.g);
     root.add(doorPivot);
+    // the stall behind: plank back wall, side walls and straw bedding
+    const D = 2.9, wallMat = oakMats[1].clone();
+    wallMat.color = new THREE.Color().setHSL(0.07, 0.38, 0.34);
+    for (let y = 0.1; y < H + 0.3; y += 0.2) root.add(box(W, 0.19, 0.04, wallMat, 0, y, -D));
+    for (const sx of [x0 - 0.02, x0 + W + 0.02]) {
+      for (let y = 0.1; y < MID; y += 0.2) root.add(box(0.04, 0.19, D, wallMat, sx, y, -D / 2));
+      for (let z = -0.1; z > -D; z -= 0.09) root.add(bar(H - MID, 0.01, steel, sx, (H + MID) / 2, z));
+      root.add(box(0.05, 0.05, D, steel, sx, H, -D / 2));
+    }
+    const straw = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ color: 0xcfae6a, roughness: 1, map: strawTex }));
+    straw.rotation.x = -Math.PI / 2; straw.position.set(0, 0.006, -D / 2); straw.receiveShadow = true;
+    root.add(straw);
     // posts at both ends
     root.add(box(0.075, H + 0.25, 0.075, steel, x0 - 0.04, (H + 0.25) / 2, 0));
     root.add(box(0.075, H + 0.25, 0.075, steel, x0 + W + 0.04, (H + 0.25) / 2, 0));
@@ -185,14 +199,14 @@ function init() {
     const needW = W + 1.4, needH = H + 0.9;
     const vfov = THREE.MathUtils.degToRad(camera.fov);
     const dist = Math.max(needH / 2 / Math.tan(vfov / 2), needW / 2 / (Math.tan(vfov / 2) * aspect));
-    camera.position.set(0, 1.35, dist * 1.04);
-    camera.lookAt(0, 1.08, 0);
+    camera.position.set(0, 1.55, dist * 1.02);
+    camera.lookAt(0, 1.02, -0.4);
   }
 
   // ---------- State & animation ----------
   let want = { w: 12, door: 'slide', finish: 'black', feed: 'on' };
   let openTarget = 0, open = 0, feedTarget = 0, feedOpen = 0;
-  let yaw = -0.32, yawTarget = -0.32, autoSpin = true;
+  let yaw = -0.38, yawTarget = -0.38, autoSpin = true;
 
   window.ArnexStall = {
     update(s, isOpen) {
@@ -241,7 +255,7 @@ function init() {
     const k = 1 - Math.pow(0.0025, dt); // smooth ease
     open += (openTarget - open) * k * 0.9;
     feedOpen += (feedTarget - feedOpen) * k * 0.7;
-    if (autoSpin) yawTarget = -0.32 + Math.sin(performance.now() / 2600) * 0.26;
+    if (autoSpin) yawTarget = -0.38 + Math.sin(performance.now() / 2600) * 0.22;
     yaw += (yawTarget - yaw) * k;
     root.rotation.y = yaw;
     // finish
@@ -252,7 +266,7 @@ function init() {
     if (parts) {
       const e = easeInOut(open);
       if (parts.slide) parts.doorPivot.position.x = (-fitW / 2) + (fitW - parts.dw) - e * parts.dw * 0.9;
-      else parts.doorPivot.rotation.y = e * 1.75;
+      else parts.doorPivot.rotation.y = -e * 1.45;
       if (parts.feed) parts.feed.rotation.y = -easeInOut(feedOpen) * 1.9;
     }
     renderer.render(scene, camera);
@@ -299,5 +313,24 @@ function makeOakTexture() {
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.anisotropy = 4;
+  return t;
+}
+
+function makeStrawTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 512;
+  const x = c.getContext('2d');
+  x.fillStyle = '#c9a463'; x.fillRect(0, 0, 512, 512);
+  let seed = 3;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 2600; i++) {
+    const px = rnd() * 512, py = rnd() * 512, a = rnd() * Math.PI, l = 8 + rnd() * 26;
+    x.strokeStyle = `rgba(${200 + rnd() * 50},${160 + rnd() * 50},${80 + rnd() * 40},${0.35 + rnd() * 0.5})`;
+    x.lineWidth = 0.8 + rnd() * 1.4;
+    x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3);
   return t;
 }
