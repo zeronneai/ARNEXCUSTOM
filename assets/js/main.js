@@ -198,6 +198,23 @@
   const procItems = $$('.process-list li');
   const iowaVid = $('[data-parallax]');
   const steps = $$('.step');
+  const sts = $('.sts');
+  const stsVids = $$('[data-stage-video]');
+  const stsTexts = $$('[data-stage-text]');
+  const stsRail = $$('.sts-rail li');
+  let stage = -1;
+  const loadVid = v => { const s = v && $('source[data-src]', v); if (s) { s.src = s.dataset.src; s.removeAttribute('data-src'); v.load(); } };
+  const setStage = n => {
+    if (n === stage) return;
+    const prev = stage; stage = n;
+    stsVids.forEach((v, i) => {
+      if (i === n || i === n + 1) loadVid(v);
+      v.classList.toggle('on', i === n);
+      if (i === n && !reduce) v.play().catch(() => {}); else if (i !== prev) v.pause();
+    });
+    stsTexts.forEach((t, i) => { t.classList.toggle('on', i === n); t.classList.toggle('out', i === prev && i !== n); });
+    stsRail.forEach((li, i) => { li.classList.toggle('on', i === n); li.classList.toggle('done', i < n); });
+  };
   const desktop = matchMedia('(min-width: 961px)');
   let lastY = scrollY;
   let ticking = false;
@@ -233,6 +250,15 @@
         const p = clamp((vh - r.top) / (vh + r.height));
         iowaVid.style.transform = `translate3d(0,${(p - 0.5) * -14}%,0)`;
       }
+    }
+
+    // steel to stall stages
+    if (sts) {
+      const r = sts.getBoundingClientRect();
+      const p = clamp(-r.top / (r.height - vh));
+      setStage(Math.min(stsVids.length - 1, Math.floor(p * stsVids.length * 0.999)));
+      const near = r.top < vh * 1.5 && r.bottom > -vh * 0.5;
+      if (!near) stsVids.forEach(v => v.pause()); else if (!reduce && stsVids[stage] && stsVids[stage].paused && stsVids[stage].readyState > 1) stsVids[stage].play().catch(() => {});
     }
 
     // words
