@@ -43,6 +43,8 @@
     body.classList.remove('is-loading');
     setTimeout(() => root.classList.add('is-ready'), 250);
     setTimeout(() => loader.classList.add('is-gone'), 1300);
+    // iOS only buffers a video once it has played: prime the film, then hold it for scroll
+    if (heroVideo) { const pr = heroVideo.play(); pr && pr.then(() => { if (scrollY < 4) { heroVideo.pause(); heroVideo.currentTime = 0; } else heroVideo.pause(); }).catch(() => {}); }
   };
   requestAnimationFrame(tick);
 
