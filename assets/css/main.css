@@ -385,3 +385,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 }
 @media (max-width:560px){.stalls .steps{grid-template-columns:1fr}}
 .reel-h .ln1{color:#fff}
+@media (max-width:960px){
+  .reel .reel-video{object-position:42% 50%}
+  .cfg .cfg-row:nth-child(3){display:none}
+  .cfg-cta{min-height:46px}
+  .cfg{bottom:44px}
+}
