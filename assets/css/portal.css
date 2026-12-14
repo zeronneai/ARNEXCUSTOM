@@ -110,3 +110,4 @@ a{color:inherit}
 }
 @media(max-width:520px){.kv{grid-template-columns:1fr}.bar{grid-template-columns:100px minmax(0,1fr) 28px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.kpi b.kpi-text{font-size:22px;line-height:1.15}
