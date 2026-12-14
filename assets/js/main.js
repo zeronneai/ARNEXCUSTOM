@@ -65,7 +65,7 @@
   const CDN = 'https://d2ol7oe51mr4n9.cloudfront.net/user_31G3L9zx4vZ1VhZfQEDvJUzPIDZ/';
   const CFG_MEDIA = {
     slide: { black: '92eda533-e3cd-4a98-83a3-a57833d50f95', navy: '1da01747-6c51-48ab-b7b6-8f255cf90ab7', green: '255278a8-7b72-4975-8803-3680406b2023', galv: '3ea9f7b9-f7f5-46cb-b94b-b50bf32d079e' },
-    swing: {}
+    swing: { black: '655de5bc-2a51-4d08-91d8-5eaf7e139fb0', navy: '0e4efd4a-1574-4503-b051-3b63ee578ce0', green: '48ae90bf-08ac-4085-8714-c77ae9824559', galv: '052b620d-56a3-4eb5-a554-5203d253cb60' }
   };
   const FINISH_NAMES = { black: 'black powder coat', navy: 'ARNEX navy powder coat', green: 'hunter green powder coat', galv: 'galvanized' };
   const cfgState = { door: 'slide', finish: 'black', w: 12 };
@@ -177,7 +177,7 @@
       const p = clamp(-r.top / (r.height - vh));
       film.style.setProperty('--fp', p.toFixed(4));
       chapters.forEach(c => c.el.classList.toggle('on', p >= c.r[0] && p < c.r[1]));
-      if (fab) fab.classList.toggle('show', reduce || r.bottom <= vh + 2);
+      if (fab) { const rr = reel && reel.getBoundingClientRect(); const inReel = rr && rr.top < vh * 0.5 && rr.bottom > vh * 0.5; fab.classList.toggle('show', (reduce || r.bottom <= vh + 2) && !inReel); }
       if (heroVideo && heroVideo.duration && !reduce) {
         filmT = Math.min(heroVideo.duration - 0.04, p * heroVideo.duration);
         if (!filmLoop) filmLoop = requestAnimationFrame(filmStep);

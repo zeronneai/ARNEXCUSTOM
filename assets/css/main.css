@@ -384,3 +384,4 @@ button{font:inherit;color:inherit;cursor:pointer}
   .stalls .steps{grid-template-columns:1fr 1fr}
 }
 @media (max-width:560px){.stalls .steps{grid-template-columns:1fr}}
+.reel-h .ln1{color:#fff}
