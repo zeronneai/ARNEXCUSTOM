@@ -194,7 +194,9 @@
     // film: scroll drives the camera
     if (film) {
       const r = film.getBoundingClientRect();
-      const p = clamp(-r.top / (r.height - vh));
+      const pinned = r.height > vh * 1.2;
+      const m = !pinned && cfgMedia ? cfgMedia.getBoundingClientRect() : null;
+      const p = pinned ? clamp(-r.top / (r.height - vh)) : clamp(m ? (vh * 0.8 - m.top) / (vh * 0.55) : 0);
       film.style.setProperty('--fp', p.toFixed(4));
       chapters.forEach(c => c.el.classList.toggle('on', p >= c.r[0] && p < c.r[1]));
       if (fab) { const rr = reel && reel.getBoundingClientRect(); const inReel = rr && rr.top < vh * 0.5 && rr.bottom > vh * 0.5; fab.classList.toggle('show', (reduce || r.bottom <= vh + 2) && !inReel); }
@@ -207,7 +209,9 @@
     // door reel: scroll scrubs the video
     if (reel) {
       const r = reel.getBoundingClientRect();
-      const p = clamp(-r.top / (r.height - vh));
+      const pinned = r.height > vh * 1.2;
+      const m = !pinned && cfgMedia ? cfgMedia.getBoundingClientRect() : null;
+      const p = pinned ? clamp(-r.top / (r.height - vh)) : clamp(m ? (vh * 0.8 - m.top) / (vh * 0.55) : 0);
       reel.style.setProperty('--rp', p.toFixed(4));
       if (reelVid && reelVid.duration) {
         reelT = Math.min(reelVid.duration - 0.05, p * reelVid.duration);
