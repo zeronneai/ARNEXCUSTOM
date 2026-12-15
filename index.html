@@ -168,42 +168,49 @@
   <!-- CONFIGURATOR: real stall front video, scroll opens the door, controls swap finish and door -->
   <section class="reel" id="stalls" aria-labelledby="reel-title">
     <div class="reel-pin">
-      <video class="reel-video" id="cfgVideo" muted playsinline preload="auto" poster="https://d2ol7oe51mr4n9.cloudfront.net/user_31G3L9zx4vZ1VhZfQEDvJUzPIDZ/0c6d18dd-3053-480c-b807-401ab0ed176a.jpg" aria-hidden="true">
-        <source src="https://d2ol7oe51mr4n9.cloudfront.net/user_31G3L9zx4vZ1VhZfQEDvJUzPIDZ/92eda533-e3cd-4a98-83a3-a57833d50f95.mp4" type="video/mp4">
-      </video>
-      <div class="reel-shade"></div>
-      <div class="reel-copy wrap">
-        <p class="reel-label">Design your stall</p>
-        <h2 id="reel-title" class="reel-h"><span class="ln1">Rolls smooth.</span><br><span class="ln2">Shuts tight.</span></h2>
-        <p class="reel-sub" id="cfgSub">12' stall front &middot; sliding door &middot; black powder coat. Keep scrolling to open it.</p>
+      <div class="cfg-layout wrap">
+        <div class="cfg-side">
+          <div class="reel-copy">
+            <p class="reel-label">Design your stall</p>
+            <h2 id="reel-title" class="reel-h"><span class="ln1">Rolls smooth.</span><br><span class="ln2">Shuts tight.</span></h2>
+            <p class="reel-sub" id="cfgSub">12' stall front &middot; sliding door &middot; black powder coat. Scroll or tap the photo to open it.</p>
+          </div>
+          <div class="cfg" role="group" aria-label="Configure the stall front">
+            <div class="cfg-row">
+              <span class="cfg-k">Door</span>
+              <div class="seg seg-glass" data-cfg="door">
+                <button type="button" data-v="slide" aria-pressed="true">Sliding</button>
+                <button type="button" data-v="swing" aria-pressed="false">Swing</button>
+              </div>
+            </div>
+            <div class="cfg-row">
+              <span class="cfg-k">Finish</span>
+              <div class="swatches" data-cfg="finish">
+                <button type="button" data-v="black" aria-pressed="true" aria-label="Black powder coat" style="--c:#1d1f22"></button>
+                <button type="button" data-v="navy" aria-pressed="false" aria-label="ARNEX navy powder coat" style="--c:#1f3a5c"></button>
+                <button type="button" data-v="green" aria-pressed="false" aria-label="Hunter green powder coat" style="--c:#2f4f3c"></button>
+                <button type="button" data-v="galv" aria-pressed="false" aria-label="Galvanized" style="--c:linear-gradient(135deg,#d3d7db,#8f969c)"></button>
+              </div>
+            </div>
+            <div class="cfg-row">
+              <span class="cfg-k">Width</span>
+              <div class="seg seg-glass" data-cfg="w">
+                <button type="button" data-v="10" aria-pressed="false">10'</button>
+                <button type="button" data-v="12" aria-pressed="true">12'</button>
+              </div>
+            </div>
+            <button class="btn btn-copper cfg-cta" type="button" data-open-quote data-cta="Configurator: Quote this stall">Quote this stall</button>
+          </div>
+        </div>
+        <div class="cfg-stage">
+          <button type="button" class="cfg-media" id="cfgMedia" aria-label="Open or close the stall door">
+              <video class="reel-video" id="cfgVideo" muted playsinline preload="auto" poster="https://d2ol7oe51mr4n9.cloudfront.net/user_31G3L9zx4vZ1VhZfQEDvJUzPIDZ/0c6d18dd-3053-480c-b807-401ab0ed176a.jpg" aria-hidden="true">
+                <source src="https://d2ol7oe51mr4n9.cloudfront.net/user_31G3L9zx4vZ1VhZfQEDvJUzPIDZ/92eda533-e3cd-4a98-83a3-a57833d50f95.mp4" type="video/mp4">
+              </video>
+          </button>
+          <div class="cfg-foot"><span id="cfgHint">Tap the photo to open</span><div class="reel-bar" aria-hidden="true"><i></i></div></div>
+        </div>
       </div>
-      <div class="cfg" role="group" aria-label="Configure the stall front">
-        <div class="cfg-row">
-          <span class="cfg-k">Door</span>
-          <div class="seg seg-glass" data-cfg="door">
-            <button type="button" data-v="slide" aria-pressed="true">Sliding</button>
-            <button type="button" data-v="swing" aria-pressed="false">Swing</button>
-          </div>
-        </div>
-        <div class="cfg-row">
-          <span class="cfg-k">Finish</span>
-          <div class="swatches" data-cfg="finish">
-            <button type="button" data-v="black" aria-pressed="true" aria-label="Black powder coat" style="--c:#1d1f22"></button>
-            <button type="button" data-v="navy" aria-pressed="false" aria-label="ARNEX navy powder coat" style="--c:#1f3a5c"></button>
-            <button type="button" data-v="green" aria-pressed="false" aria-label="Hunter green powder coat" style="--c:#2f4f3c"></button>
-            <button type="button" data-v="galv" aria-pressed="false" aria-label="Galvanized" style="--c:linear-gradient(135deg,#d3d7db,#8f969c)"></button>
-          </div>
-        </div>
-        <div class="cfg-row">
-          <span class="cfg-k">Width</span>
-          <div class="seg seg-glass" data-cfg="w">
-            <button type="button" data-v="10" aria-pressed="false">10'</button>
-            <button type="button" data-v="12" aria-pressed="true">12'</button>
-          </div>
-        </div>
-        <button class="btn btn-copper cfg-cta" type="button" data-open-quote data-cta="Configurator: Quote this stall">Quote this stall</button>
-      </div>
-      <div class="reel-bar" aria-hidden="true"><i></i></div>
     </div>
   </section>
 
