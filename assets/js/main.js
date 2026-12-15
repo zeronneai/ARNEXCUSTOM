@@ -120,6 +120,26 @@
   const reelVid = $('#cfgVideo');
   let reelT = 0, reelRaf = 0;
   const reelSeek = () => { reelRaf = 0; if (reelVid && reelVid.readyState > 0 && reelVid.duration && Math.abs(reelVid.currentTime - reelT) > 0.02) { try { reelVid.currentTime = reelT; } catch (e) {} } };
+  // tap/click on the photo opens or closes the door (scroll still works too)
+  const cfgMedia = $('#cfgMedia');
+  const cfgHint = $('#cfgHint');
+  let tapRaf = 0;
+  const setHint = () => { if (cfgHint && reelVid && reelVid.duration) cfgHint.textContent = reelT > reelVid.duration / 2 ? 'Tap the photo to close' : 'Tap the photo to open'; };
+  if (cfgMedia && reelVid) cfgMedia.addEventListener('click', () => {
+    if (!reelVid.duration) return;
+    reelVid.play().then(() => reelVid.pause()).catch(() => {});
+    const from = reelT, to = reelT > reelVid.duration / 2 ? 0 : reelVid.duration - 0.05;
+    const t0 = performance.now(), dur = 1800;
+    cancelAnimationFrame(tapRaf);
+    const step = now => {
+      const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      reelT = from + (to - from) * e;
+      reelSeek(); setHint();
+      if (reel) reel.style.setProperty('--rp', (reelT / reelVid.duration).toFixed(4));
+      if (k < 1) tapRaf = requestAnimationFrame(step);
+    };
+    tapRaf = requestAnimationFrame(step);
+  });
   // iOS paints seeked frames only after a play: prime the reel once
   if (reelVid) { const prime = () => { reelVid.play().then(() => reelVid.pause()).catch(() => {}); removeEventListener('touchstart', prime); }; addEventListener('touchstart', prime, { passive: true }); reelVid.addEventListener('loadedmetadata', () => { reelVid.play().then(() => { reelVid.pause(); reelVid.currentTime = reelT; }).catch(() => {}); }, { once: true }); }
   const film = $('.film');
@@ -192,6 +212,7 @@
       if (reelVid && reelVid.duration) {
         reelT = Math.min(reelVid.duration - 0.05, p * reelVid.duration);
         if (!reelRaf) reelRaf = requestAnimationFrame(reelSeek);
+        setHint();
       }
     }
 
