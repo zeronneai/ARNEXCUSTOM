@@ -74,7 +74,7 @@
   const cfgSub = $('#cfgSub');
   const cfgTitle = $('#reel-title');
   const cfgRender = () => {
-    if (cfgSub) cfgSub.textContent = `${cfgState.w}' stall front · ${cfgState.door === 'slide' ? 'sliding' : 'swing'} door · ${FINISH_NAMES[cfgState.finish]}. Keep scrolling to open it.`;
+    if (cfgSub) cfgSub.textContent = `${cfgState.w}' stall front · ${cfgState.door === 'slide' ? 'sliding' : 'swing'} door · ${FINISH_NAMES[cfgState.finish]}. Scroll or tap the photo to open it.`;
     if (cfgTitle) $('.ln1', cfgTitle).textContent = cfgState.door === 'slide' ? 'Rolls smooth.' : 'Swings wide.';
     const id = (CFG_MEDIA[cfgState.door] || {})[cfgState.finish];
     if (!cfgVideo || !id) return;
